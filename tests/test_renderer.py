@@ -2,6 +2,7 @@ from claude_export_viewer.models import (
     Attachment,
     ChatMessage,
     FileRef,
+    InjectedPromptBlock,
     TextContent,
     ThinkingContent,
     ThinkingSummary,
@@ -217,6 +218,17 @@ def test_render_message_token_budget_skipped() -> None:
     )
     result = render_message(msg)
     assert "token_budget" not in result
+    assert "Response" in result
+
+
+def test_render_message_injected_prompt_block_skipped() -> None:
+    msg = ChatMessage(
+        uuid="m1",
+        sender="assistant",
+        content=[InjectedPromptBlock(), TextContent(text="Response")],
+    )
+    result = render_message(msg)
+    assert "injected_prompt_block" not in result
     assert "Response" in result
 
 

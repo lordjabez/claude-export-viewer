@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 # --- Users ---
 
@@ -116,8 +116,16 @@ class TokenBudgetContent(BaseModel):
     type: Literal["token_budget"] = "token_budget"
 
 
+class InjectedPromptBlock(BaseModel):
+    """Prompt injected by Claude on the user's behalf; carries unknown server-side fields."""
+
+    model_config = ConfigDict(extra="allow")
+
+    type: Literal["injected_prompt_block"] = "injected_prompt_block"
+
+
 ContentBlock = Annotated[
-    TextContent | ThinkingContent | ToolUseContent | ToolResultContent | TokenBudgetContent,
+    TextContent | ThinkingContent | ToolUseContent | ToolResultContent | TokenBudgetContent | InjectedPromptBlock,
     Field(discriminator="type"),
 ]
 

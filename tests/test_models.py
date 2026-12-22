@@ -7,6 +7,7 @@ from claude_export_viewer.models import (
     Conversation,
     ExportData,
     FileRef,
+    InjectedPromptBlock,
     Memories,
     Project,
     TextContent,
@@ -159,6 +160,43 @@ def test_token_budget_content() -> None:
     adapter = TypeAdapter(ContentBlock)
     block = adapter.validate_python({"type": "token_budget"})
     assert isinstance(block, TokenBudgetContent)
+
+
+def test_injected_prompt_block_content() -> None:
+    adapter = TypeAdapter(ContentBlock)
+    block = adapter.validate_python(
+        {
+            "type": "injected_prompt_block",
+            "start_timestamp": "2026-12-07T10:00:00Z",
+            "end_timestamp": "2026-12-07T10:00:01Z",
+            "injected_continuation": False,
+        }
+    )
+    assert isinstance(block, InjectedPromptBlock)
+    assert block.model_extra == {
+        "start_timestamp": "2026-12-07T10:00:00Z",
+        "end_timestamp": "2026-12-07T10:00:01Z",
+        "injected_continuation": False,
+    }
+
+
+def test_conversation_with_injected_prompt_block() -> None:
+    data = {
+        "uuid": "conv-1",
+        "chat_messages": [
+            {
+                "uuid": "msg-1",
+                "sender": "assistant",
+                "content": [
+                    {"type": "injected_prompt_block", "start_timestamp": "2026-12-07T10:00:00Z"},
+                    {"type": "text", "text": "Hello"},
+                ],
+            }
+        ],
+    }
+    conv = Conversation.model_validate(data)
+    assert isinstance(conv.chat_messages[0].content[0], InjectedPromptBlock)
+    assert isinstance(conv.chat_messages[0].content[1], TextContent)
 
 
 def test_chat_message_parsing() -> None:

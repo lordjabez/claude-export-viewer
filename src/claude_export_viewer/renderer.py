@@ -12,6 +12,7 @@ from .models import (
     Attachment,
     ChatMessage,
     FileRef,
+    InjectedPromptBlock,
     TextContent,
     ThinkingContent,
     TokenBudgetContent,
@@ -223,7 +224,7 @@ def render_message(msg: ChatMessage) -> str:
             parts.append(_render_tool_use(block))
         elif isinstance(block, ToolResultContent):
             parts.append(_render_tool_result(block))
-        elif isinstance(block, TokenBudgetContent):
+        elif isinstance(block, (TokenBudgetContent, InjectedPromptBlock)):
             pass  # Skip
 
     rendered = "\n".join(p for p in parts if p)
